@@ -30,6 +30,7 @@ grep -q '^\*\*No dashes\.\*\*' "$out" && fail "overridden rule kept"
 grep -q '^\*\*No forced triads\.\*\*' "$out" || fail "rule after the dropped one lost"
 grep -qx '## Voice' "$out" && fail "Voice section kept with personal.md"
 grep -qx '## Four jobs' "$out" && fail "procedures kept"
+grep -q '^\*\*No contractions\.\*\*' "$out" || fail "section F lost"
 [ "$(grep -cx '## Rules' "$out")" = 2 ] || fail "template code block leaked into the style"
 grep -q 'stay within their length (3 to 5 words)' "$out" || fail "sample word range"
 printf '# Personal rules\n\n## Rules\n- Short.\n' > "$tmp/personal.md"; sh "$tmp/install-style.sh" "$out" > /dev/null

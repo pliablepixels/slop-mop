@@ -99,6 +99,8 @@ slop-mop merges three earlier skills:
 
 The pattern list itself traces back to Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing).
 
+Section F, which applies to replies and to text posted on GitHub, restates writing rules from ASD-STE100 Simplified Technical English. The specification's dictionary of approved words is not included.
+
 slop-mop drops the parts of those skills that pull toward punchy or opinionated copy: blanket bans on adverbs and passive voice, scoring rubrics, and instructions to preserve edge and profanity. It adds rules for two things none of them covered: writing for a reader outside the field, and writing about your own work without praising it.
 
 ## License
