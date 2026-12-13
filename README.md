@@ -57,7 +57,13 @@ In other agents, add the "Use the slop-mop skill" line to the agent's instructio
 
 ### Update
 
-Pull, copy again, rebuild the style, then restart Claude Code:
+In Claude Code, run `/slop-mop update`, then restart Claude Code. The command runs `update.sh` from the skill's directory. The script downloads the current skill files from this repo, keeps your `personal.md`, and rebuilds the output style if you installed one. You can also run it yourself:
+
+```
+sh ~/.claude/skills/slop-mop/update.sh
+```
+
+If your copy has no `update.sh`, update it once by hand. Pull, copy again, rebuild the style, then restart Claude Code:
 
 ```
 git -C slop-mop pull
