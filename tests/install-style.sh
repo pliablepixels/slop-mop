@@ -38,4 +38,30 @@ grep -q 'stay within their length unless' "$out" || fail "length wording without
 rm "$tmp/personal.md"; sh "$tmp/install-style.sh" "$out" > /dev/null
 grep -qx '## Voice' "$out" || fail "Voice section dropped without personal.md"
 grep -q '^\*\*No dashes\.\*\*' "$out" || fail "base rule dropped without personal.md"
+# Without an output path, the script also sets outputStyle in the user settings.
+h="$tmp/home"; s="$h/.claude/settings.json"
+json() { if command -v python3 > /dev/null; then python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$s" "$1"; else grep -q "\"$1\"" "$s" && echo "$2"; fi; }
+HOME="$h" sh "$tmp/install-style.sh" > /dev/null
+[ -s "$h/.claude/output-styles/slop-mop.md" ] || fail "default style path"
+c="$h/.claude/CLAUDE.md"
+[ "$(grep -c 'Use the slop-mop skill for all prose' "$c")" = 1 ] || fail "skill line not added to CLAUDE.md"
+grep -q 'personal.md' "$c" && fail "import added without a personal.md"
+echo '- Short.' > "$tmp/personal.md"; HOME="$h" sh "$tmp/install-style.sh" > /dev/null; rm "$tmp/personal.md"
+[ "$(grep -c 'Use the slop-mop skill' "$c")" = 1 ] || fail "skill line added twice"
+grep -qxF "My personal rules: @$tmp/personal.md" "$c" || fail "personal.md import not added"
+printf 'mine\nThe `slop-mop` skill governs prose.\n' > "$c"; HOME="$h" sh "$tmp/install-style.sh" > /dev/null
+[ "$(cat "$c")" = "$(printf 'mine\nThe `slop-mop` skill governs prose.')" ] || fail "CLAUDE.md with its own skill line changed"
+[ "$(json outputStyle slop-mop)" = slop-mop ] || fail "settings.json not created with outputStyle"
+for old in '{}' '{"model": "m"}' '{
+  "model": "m",
+  "hooks": {"a": [1]}
+}'; do
+  printf '%s\n' "$old" > "$s"; HOME="$h" sh "$tmp/install-style.sh" > /dev/null
+  [ "$(json outputStyle slop-mop)" = slop-mop ] || fail "outputStyle not added to: $old"
+  case $old in *model*) [ "$(json model m)" = m ] || fail "existing key lost from: $old";; esac
+done
+cp "$s" "$tmp/before"; HOME="$h" sh "$tmp/install-style.sh" > /dev/null
+cmp -s "$s" "$tmp/before" || fail "second run changed settings.json"
+echo '{"outputStyle": "other"}' > "$s"; HOME="$h" sh "$tmp/install-style.sh" > /dev/null
+[ "$(json outputStyle other)" = other ] || fail "another outputStyle overwritten"
 echo "ok"

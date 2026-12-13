@@ -32,22 +32,21 @@ cp -r slop-mop/slop-mop ~/.claude/skills/
 
 In Claude Code, also turn the skill into an output style, so the rules reach every reply instead of only the replies where the agent decides to load the skill:
 
-1. Build the style. This writes `~/.claude/output-styles/slop-mop.md`.
+1. Build the style:
 
    ```
    sh ~/.claude/skills/slop-mop/install-style.sh
    ```
 
-2. Add `"outputStyle": "slop-mop"` to the top-level object in `~/.claude/settings.json`.
-3. Add this line to `~/.claude/CLAUDE.md`, for documents and other prose the agent writes outside a reply:
+   The script writes `~/.claude/output-styles/slop-mop.md` and sets `"outputStyle": "slop-mop"` in `~/.claude/settings.json`. If the settings file already names another output style, the script leaves it and tells you. The script also adds this line to `~/.claude/CLAUDE.md` if the file has no line about the slop-mop skill. The line covers documents and other prose the agent writes outside a reply:
 
    ```
    Use the slop-mop skill for all prose: replies, docs, READMEs, reports, commit messages, and PR bodies.
    ```
 
-4. Restart Claude Code. It reads style files only at startup.
+2. Restart Claude Code. It reads style files only at startup.
 
-If you later run `/slop-mop personalize` (see [Personal style](#personal-style)), it rebuilds the style with your rules and offers to add this import to `~/.claude/CLAUDE.md`:
+If you later run `/slop-mop personalize` (see [Personal style](#personal-style)), it rebuilds the style with your rules, and the script adds this import to `~/.claude/CLAUDE.md`:
 
 ```
 My personal rules: @~/.claude/skills/slop-mop/personal.md
@@ -57,7 +56,7 @@ In other agents, add the "Use the slop-mop skill" line to the agent's instructio
 
 ### Update
 
-In Claude Code, run `/slop-mop update`, then restart Claude Code. The command runs `update.sh` from the skill's directory. The script downloads the current skill files from this repo, keeps your `personal.md`, and builds the output style. If `~/.claude/settings.json` does not set `"outputStyle": "slop-mop"` yet, add it. You can also run it yourself:
+In Claude Code, run `/slop-mop update`, then restart Claude Code. The command runs `update.sh` from the skill's directory. The script downloads the current skill files from this repo, keeps your `personal.md`, builds the output style, and sets `"outputStyle": "slop-mop"` in `~/.claude/settings.json` if no output style is set there. You can also run it yourself:
 
 ```
 sh ~/.claude/skills/slop-mop/update.sh

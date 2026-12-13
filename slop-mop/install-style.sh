@@ -1,8 +1,10 @@
 #!/bin/sh
 # Builds a Claude Code output style from personal.md and the drafting rules in
 # SKILL.md. Claude Code sends an output style with every request, so the rules
-# apply to every reply without the agent deciding to load the skill. Re-run
-# after editing either file, then restart Claude Code.
+# apply to every reply without the agent deciding to load the skill. Also sets
+# "outputStyle": "slop-mop" in ~/.claude/settings.json if no style is set, and
+# adds the skill line and the personal.md import to ~/.claude/CLAUDE.md.
+# Re-run after editing either file, then restart Claude Code.
 #
 # With a personal.md, the style leaves out each base rule that a personal rule
 # names with [overrides: <rule name>], and the base Voice section, so no base
@@ -48,4 +50,28 @@ overrides=""
     echo "Before you send a reply, reread it against the personal rules at the top: its length, how it opens, its dashes, bold, and lists. Then run the check above."
   fi
 } > "$out"
-echo "Wrote $out. Set \"outputStyle\": \"slop-mop\" in ~/.claude/settings.json and restart Claude Code."
+echo "Wrote $out."
+[ -n "$1" ] && exit 0
+
+# Add the two CLAUDE.md lines if they are missing. CLAUDE.md outweighs an
+# output style, so the personal rules need the import to win there.
+c="$HOME/.claude/CLAUDE.md"
+grep -Eq 'slop-mop`? skill' "$c" 2>/dev/null || { printf '\n%s\n' "Use the slop-mop skill for all prose: replies, docs, READMEs, reports, commit messages, and PR bodies." >> "$c"; echo "Added the slop-mop skill line to $c."; }
+p=$personal; case $p in "$HOME"/*) p="~${p#"$HOME"}" ;; esac
+if [ -f "$personal" ] && ! grep -qF "$p" "$c"; then printf '\n%s\n' "My personal rules: @$p" >> "$c"; echo "Added the personal.md import to $c."; fi
+
+# Turn the style on in the user settings. A custom output path skips this.
+# An outputStyle that is already set stays as it is.
+s="$HOME/.claude/settings.json"
+if ! grep -q '"' "$s" 2>/dev/null; then
+  printf '{\n  "outputStyle": "slop-mop"\n}\n' > "$s"
+elif grep -q '"outputStyle"[[:space:]]*:[[:space:]]*"slop-mop"' "$s"; then
+  :
+elif grep -q '"outputStyle"' "$s"; then
+  echo "$s sets another outputStyle. Change it to \"slop-mop\" to use this style."; exit 0
+else
+  # Add the key after the first brace. cat keeps a symlinked settings file.
+  awk '!done && sub(/\{/, "{\n  \"outputStyle\": \"slop-mop\",") { done = 1 } 1' "$s" > "$s.slop-mop" || exit 1
+  cat "$s.slop-mop" > "$s"; rm -f "$s.slop-mop"
+fi
+echo "\"outputStyle\": \"slop-mop\" is set in $s. Restart Claude Code."
