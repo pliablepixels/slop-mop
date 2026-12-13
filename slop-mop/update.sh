@@ -1,6 +1,6 @@
 #!/bin/sh
 # Downloads the current skill files from GitHub into this directory, then
-# rebuilds the output style if one is installed. Does not touch personal.md.
+# builds the output style. Does not touch personal.md.
 # All files download before any is replaced, so a failed download changes
 # nothing. Restart Claude Code afterwards.
 set -e
@@ -12,4 +12,4 @@ for f in $files; do curl -fsSL "$base/$f" -o "$tmp/$f"; done
 chmod +x "$tmp/install-style.sh" "$tmp/update.sh"
 for f in $files; do mv "$tmp/$f" "$d/$f"; done
 echo "Updated $d from $base."
-if [ -f "$HOME/.claude/output-styles/slop-mop.md" ]; then sh "$d/install-style.sh"; else echo "Restart Claude Code."; fi
+sh "$d/install-style.sh"
