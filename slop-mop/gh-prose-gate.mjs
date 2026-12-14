@@ -31,7 +31,7 @@ if (isApi && !(API_WRITE.test(command) && /\/(?:comments|issues|pulls)\b/.test(c
 // passed by file is reviewed exactly like one passed inline or by heredoc.
 // `--body-file -` is stdin, which for a heredoc is already inside `command`.
 let bodyFile = '';
-const bodyFileMatch = command.match(/--body-file[\s=]+(?!-[\s'"]|-$)(['"]?)([^'"\s]+)\1/);
+const bodyFileMatch = command.match(/--body-file[\s=]+(?!-(?:[\s'"<]|$))(['"]?)([^'"\s]+)\1/);
 if (bodyFileMatch) {
   const path = bodyFileMatch[2].replace(/^~(?=\/)/, homedir());
   try {
