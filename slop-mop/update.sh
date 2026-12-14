@@ -6,7 +6,7 @@
 set -e
 d=$(cd "$(dirname "$0")" && pwd)
 base=${SLOP_MOP_URL:-https://raw.githubusercontent.com/pliablepixels/slop-mop/main/slop-mop}
-files="SKILL.md install-style.sh update.sh"
+files="SKILL.md install-style.sh update.sh check.mjs gh-prose-gate.mjs"
 tmp=$(mktemp -d "$d/.update.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
 for f in $files; do curl -fsSL "$base/$f" -o "$tmp/$f"; done
 chmod +x "$tmp/install-style.sh" "$tmp/update.sh"

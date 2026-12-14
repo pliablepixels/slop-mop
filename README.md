@@ -72,6 +72,28 @@ sh ~/.claude/skills/slop-mop/install-style.sh
 
 The copy keeps your `personal.md`. It also leaves behind files that a newer version removed, which do no harm.
 
+### Check a draft, and gate GitHub posts
+
+`check.mjs` checks the rules that can be counted: em dashes, words from the cut list, and sentences far over section F's length. Run it on a draft before you post it:
+
+```
+node ~/.claude/skills/slop-mop/check.mjs draft.md
+```
+
+It prints one finding per line and exits 1 when there is any.
+
+`gh-prose-gate.mjs` is a Claude Code hook for `gh` commands that post prose (issue and PR bodies, comments, reviews). It runs `check.mjs` first, then asks Opus for a Detect pass against `SKILL.md` and your `personal.md`, and blocks the command on a failure. On a model failure it returns a full rewrite to post. A model reviewer finds something new in every rewrite, so after two failed rounds the hook lets the next post through. Add it to `~/.claude/settings.json`:
+
+```json
+"hooks": {
+  "PreToolUse": [
+    { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/slop-mop/gh-prose-gate.mjs", "timeout": 180 }] }
+  ]
+}
+```
+
+To require a footer line on every comment, set `SLOP_MOP_GH_FOOTER` in the hook's environment, for example `"command": "SLOP_MOP_GH_FOOTER='Posted by Claude, assisting @' node ~/.claude/skills/slop-mop/gh-prose-gate.mjs"`. The hook logs each verdict to `~/.claude/gh-prose-gate.log`.
+
 ### Why an output style
 
 With only the CLAUDE.md line, the agent decides when a task counts as prose, and it can get that wrong. A first message like "check if this issue is true" looks like a code task, so the agent answers without the skill and without your personal rules. Rules printed by a SessionStart hook did not fix this either: the agent had them in context and still wrote in a neutral voice. Claude Code sends an [output style](https://code.claude.com/docs/en/output-styles) with every request, as part of the system prompt, so its rules apply to every reply without the agent choosing to load anything.
